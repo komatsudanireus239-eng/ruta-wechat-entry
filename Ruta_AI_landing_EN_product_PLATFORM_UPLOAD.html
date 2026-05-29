@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ruta AI | All-in-one AI Work Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Noto+Sans+SC:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        brand: { 50: '#f0fdfa', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 900: '#134e4a' },
+                        accent: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'marquee': 'marquee 30s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' }
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #020617; color: #f8fafc; overflow-x: hidden; }
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .glass-card { transition: all 0.3s ease; }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.2);
+        }
+        .enterprise-control {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            transition: border-color 0.24s ease, background 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+        }
+        .enterprise-control:hover,
+        .enterprise-control:focus-visible,
+        .enterprise-control.is-active {
+            background: linear-gradient(135deg, rgba(45, 212, 191, 0.14), rgba(99, 102, 241, 0.12));
+            border-color: rgba(45, 212, 191, 0.42);
+            box-shadow: 0 14px 34px -24px rgba(45, 212, 191, 0.8);
+            color: #f8fafc;
+            transform: translateY(-2px);
+            outline: none;
+        }
+        .enterprise-preview-viewport {
+            aspect-ratio: 16 / 10;
+            height: auto;
+            overflow: hidden;
+            scroll-behavior: smooth;
+            border-radius: 1.4rem;
+            background: radial-gradient(circle at 30% 20%, rgba(45, 212, 191, 0.16), transparent 32%),
+                        radial-gradient(circle at 85% 12%, rgba(99, 102, 241, 0.18), transparent 34%),
+                        rgba(2, 6, 23, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .enterprise-preview-panel {
+            aspect-ratio: 16 / 10;
+            height: auto;
+            padding: 0;
+        }
+        .mock-screen {
+            height: 100%;
+            border-radius: 1.1rem;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .mock-screen-bar {
+            height: 46px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            background: rgba(2, 6, 23, 0.62);
+        }
+        .mock-row {
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            background: rgba(255, 255, 255, 0.035);
+        }
+        [data-workflow-video]::-webkit-media-controls-mute-button,
+        [data-workflow-video]::-webkit-media-controls-volume-slider,
+        [data-workflow-video]::-webkit-media-controls-volume-control-container {
+            display: none !important;
+        }
+        .previewable-image {
+            cursor: zoom-in;
+            transition: transform 0.35s ease, filter 0.35s ease;
+        }
+        .previewable-image:hover {
+            transform: scale(1.015);
+            filter: brightness(1.06);
+        }
+        .image-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(16px, 4vw, 48px);
+            background: rgba(2, 6, 23, 0.84);
+            backdrop-filter: blur(18px);
+        }
+        .image-lightbox.is-open {
+            display: flex;
+        }
+        .image-lightbox img {
+            max-width: min(96vw, 1440px);
+            max-height: 86vh;
+            object-fit: contain;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.42);
+        }
+        .image-lightbox-close {
+            position: absolute;
+            top: clamp(16px, 3vw, 28px);
+            right: clamp(16px, 3vw, 28px);
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            background: rgba(15, 23, 42, 0.88);
+            color: #f8fafc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .video-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 110;
+            display: none;
+            grid-template-rows: auto 1fr;
+            padding: clamp(14px, 2.4vw, 26px);
+            background: rgba(2, 6, 23, 0.92);
+            backdrop-filter: blur(18px);
+        }
+        .video-lightbox.is-open {
+            display: grid;
+        }
+        .video-lightbox-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 auto 14px;
+            width: min(1280px, 100%);
+        }
+        .video-lightbox-title {
+            color: #f8fafc;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .video-lightbox-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            background: rgba(15, 23, 42, 0.86);
+            color: #f8fafc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .video-lightbox-stage {
+            min-height: 0;
+            display: grid;
+            place-items: center;
+        }
+        .video-lightbox video {
+            width: min(1280px, 100%);
+            height: min(78vh, 720px);
+            object-fit: contain;
+            border-radius: 1rem;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: #020617;
+        }
+        @media (max-width: 768px) {
+            .enterprise-preview-viewport {
+                aspect-ratio: 16 / 10;
+            }
+        }
+        /* Gradients */
+        .text-gradient {
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-brand {
+            background: linear-gradient(135deg, #2dd4bf 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Scroll Reveal */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        /* Grid Background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, transparent, black, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 5%, black 40%, transparent 95%);
+        }
+    </style>
+<!-- Platform upload build: media assets are hosted on GitHub Raw. -->
+</head>
+<body class="antialiased selection:bg-accent-500 selection:text-white">
+<div class="bg-gradient-to-r from-brand-900/80 via-accent-900/80 to-purple-900/80 px-4 py-2.5 text-center text-sm font-medium text-slate-200 border-b border-white/10 relative z-50 backdrop-blur-md">
+<span class="animate-pulse inline-block mr-2 text-[10px] font-bold border border-brand-400 text-brand-400 rounded-full px-2 py-0.5 tracking-wider uppercase">Update</span>
+        Ruta AI now supports Claude, Seedance 2.0, GPT, DeepSeek, Kling, Qwen and more
+    </div>
+<nav class="fixed w-full z-40 top-10 transition-all duration-300" id="navbar">
+<div class="glass mx-auto max-w-7xl px-6 py-4 rounded-b-2xl md:rounded-full md:mt-4 md:px-8 border-t-0 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="text-xl font-bold tracking-tight text-white">Ruta AI</span>
+</div>
+<div class="flex flex-1 justify-center items-center gap-3 sm:gap-5 md:gap-8 mx-4 text-xs sm:text-sm font-medium text-slate-300">
+<a class="hover:text-white transition whitespace-nowrap" href="#hero">Home</a>
+<a class="hover:text-white transition whitespace-nowrap" href="#product">Who it is for</a>
+<a class="hover:text-white transition whitespace-nowrap" href="#use-cases">Use cases</a>
+<a class="hover:text-white transition whitespace-nowrap" href="#enterprise">Team management</a>
+</div>
+<div class="flex items-center gap-4">
+<a class="text-sm font-medium text-slate-300 hover:text-white hidden sm:block" href="#">Sign in</a>
+
+<a class="text-xs sm:text-sm font-semibold bg-white text-slate-900 px-3 sm:px-5 py-2 rounded-full hover:bg-slate-200 transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)] whitespace-nowrap" href="https://hz7617rhzx.feishu.cn/share/base/form/shrcnAxsJzRZM1BiOvLZanxRbjh">
+                    Request trial
+                </a>
+</div>
+</div>
+</nav>
+<div class="absolute top-0 left-0 w-full h-screen overflow-hidden -z-10 pointer-events-none">
+<div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-500/10 rounded-full mix-blend-screen filter blur-[120px] animate-blob"></div>
+<div class="absolute top-[20%] right-[-5%] w-[400px] h-[400px] bg-accent-500/10 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
+<div class="absolute inset-0 bg-grid z-0 opacity-60"></div>
+</div>
+<section class="relative pt-48 pb-20 lg:pb-32 overflow-hidden" id="hero">
+<div class="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 xl:grid-cols-12 gap-12 xl:gap-16 items-center">
+<div class="relative z-10 text-left xl:col-span-7">
+<h1 class="text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
+                    Turn scattered AI tools<br/>
+<span class="text-gradient">into one unified work platform</span>
+</h1>
+<p class="text-lg text-slate-400 mb-8 max-w-2xl leading-relaxed">
+                    Ruta AI helps teams handle chat, knowledge management, content generation, app building and model calls in one place, while managing members, permissions, budgets and usage records centrally.
+                </p>
+<div class="flex flex-wrap items-center gap-4">
+<a class="px-8 py-4 rounded-full bg-gradient-to-r from-accent-600 to-brand-500 text-white font-semibold hover:scale-105 transition-transform shadow-[0_0_30px_rgba(99,102,241,0.3)]" href="https://hz7617rhzx.feishu.cn/share/base/form/shrcnAxsJzRZM1BiOvLZanxRbjh">
+                        Request trial
+                    </a>
+</div>
+</div>
+<div class="relative z-10 xl:col-span-5 animate-float">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4 xl:gap-5">
+<div class="px-6 py-6 bg-gradient-to-br from-slate-800/55 via-slate-900/70 to-black/70 shadow-[0_18px_48px_-36px_rgba(148,163,184,0.55)] transition-transform duration-300 hover:-translate-y-1">
+<h3 class="text-lg xl:text-xl font-bold text-white mb-2">All models, one platform</h3>
+<p class="text-brand-300/80 text-sm leading-relaxed">Connect mainstream and specialized models in one place, so teams do not have to switch between multiple platforms.</p>
+</div>
+<div class="px-6 py-6 bg-gradient-to-br from-slate-800/50 via-[#111827]/75 to-black/70 shadow-[0_18px_48px_-36px_rgba(148,163,184,0.55)] transition-transform duration-300 hover:-translate-y-1">
+<h3 class="text-lg xl:text-xl font-bold text-white mb-2">See where every Token goes</h3>
+<p class="text-indigo-300/80 text-sm leading-relaxed">Track usage by member, project and model, keep audit records, and make costs and billing more transparent.</p>
+</div>
+<div class="px-6 py-6 bg-gradient-to-br from-slate-800/45 via-[#0f172a]/75 to-black/70 shadow-[0_18px_48px_-36px_rgba(148,163,184,0.55)] transition-transform duration-300 hover:-translate-y-1">
+<h3 class="text-lg xl:text-xl font-bold text-white mb-2">Not just for developers</h3>
+<p class="text-violet-300/80 text-sm leading-relaxed">Developers can connect model capabilities, while business teams can use chat, knowledge bases and content tools directly.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-12 border-y border-white/5 bg-black/40 overflow-hidden relative" id="models">
+<div class="absolute left-0 top-0 w-32 h-full bg-gradient-to-r from-[#020617] to-transparent z-10"></div>
+<div class="absolute right-0 top-0 w-32 h-full bg-gradient-to-l from-[#020617] to-transparent z-10"></div>
+<div class="text-center mb-6 z-20 relative">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-widest">Access Claude, Seedance 2.0, GPT, DeepSeek, Kling, Qwen and more from one place</span>
+</div>
+<div class="flex whitespace-nowrap animate-marquee items-center gap-12 opacity-70">
+<h3 class="text-lg font-bold font-mono text-slate-300">Claude</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Seedance 2.0</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">GPT</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">DeepSeek</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Kling</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Qwen</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Gemini</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Hunyuan</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Kimi</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">GLM</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Baidu Qianfan</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">MiniMax</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">SiliconFlow</h3>
+<!-- Duplicated for seamless loop -->
+<h3 class="text-lg font-bold font-mono text-slate-300">Claude</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Seedance 2.0</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">DeepSeek</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Kling</h3>
+<h3 class="text-lg font-bold font-mono text-slate-300">Qwen</h3>
+</div>
+</section>
+<section class="py-24 relative z-10" id="product">
+<div class="max-w-7xl mx-auto px-6 lg:px-8">
+<div class="text-center mb-16 reveal">
+<h2 class="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Who Ruta AI is for</h2>
+<p class="text-slate-400 max-w-3xl mx-auto text-lg leading-relaxed">
+                    Different functions and team sizes can start from the path that fits them.
+                </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<div class="lg:col-span-7 glass glass-card p-8 md:p-10 rounded-3xl relative overflow-hidden reveal border border-brand-400/35 min-h-[520px] flex flex-col">
+<div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand-400 via-cyan-400 to-accent-500"></div>
+<div class="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/25 flex items-center justify-center text-brand-300 mb-8 text-xl">
+<i class="fa-solid fa-building-columns"></i>
+</div>
+<h3 class="text-2xl font-bold text-white mb-4">Enterprise leaders</h3>
+<p class="text-slate-300 text-sm leading-relaxed max-w-lg">Manage members, roles, permissions, budgets, model access and usage records in one place, so AI becomes a controllable organizational capability.</p>
+<div class="mt-auto rounded-2xl border border-brand-400/20 bg-slate-950/45 overflow-hidden">
+<img alt="Management view preview" class="previewable-image w-full aspect-video object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/09-management-view-16x9.png" title="Click to view larger image"/>
+</div>
+</div>
+<div class="lg:col-span-5 grid grid-cols-1 gap-6">
+<div class="glass glass-card p-7 md:p-8 rounded-3xl relative overflow-hidden reveal border border-white/10 min-h-[154px]" style="transition-delay: 100ms;">
+<div class="w-11 h-11 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-300 mb-5 text-lg">
+<i class="fa-solid fa-pen-nib"></i>
+</div>
+<h3 class="text-xl font-bold text-white mb-3">Creative and content teams</h3>
+<p class="text-slate-400 text-sm leading-relaxed">Create copy, translations, images, videos and marketing content with less tool switching.</p>
+</div>
+<div class="glass glass-card p-7 md:p-8 rounded-3xl relative overflow-hidden reveal border border-white/10 min-h-[154px]" style="transition-delay: 200ms;">
+<div class="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-300 mb-5 text-lg">
+<i class="fa-solid fa-book-open-reader"></i>
+</div>
+<h3 class="text-xl font-bold text-white mb-3">Research and knowledge teams</h3>
+<p class="text-slate-400 text-sm leading-relaxed">Organize materials, preserve knowledge, analyze documents and run multi-turn Q&amp;A so internal materials are easier to reuse.</p>
+</div>
+<div class="glass glass-card p-7 md:p-8 rounded-3xl relative overflow-hidden reveal border border-white/10 min-h-[154px]" style="transition-delay: 300ms;">
+<div class="w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-300 mb-5 text-lg">
+<i class="fa-solid fa-code-branch"></i>
+</div>
+<h3 class="text-xl font-bold text-white mb-3">Product, business and technical teams</h3>
+<p class="text-slate-400 text-sm leading-relaxed">Validate business ideas quickly, build lightweight tools, and access authorized models through one unified entry point.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-24 relative z-10" id="use-cases">
+<div class="max-w-7xl mx-auto px-6 lg:px-8">
+<div class="text-center mb-16 reveal">
+<h2 class="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Bring AI into every workflow</h2>
+<p class="text-slate-400 max-w-3xl mx-auto text-lg leading-relaxed">
+                    Ruta AI brings chat, knowledge-base Q&amp;A, content production and app building into one workspace, so every team member can find their own way to work with AI.
+                </p>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+<div class="xl:col-span-7 xl:order-1 order-2 glass glass-card p-4 rounded-3xl reveal border-t border-l border-white/10">
+<div class="relative aspect-video min-h-[300px] rounded-[1.35rem] overflow-hidden border border-white/10 bg-slate-950/70">
+<video class="h-full w-full bg-slate-950 object-contain" data-workflow-video autoplay muted loop playsinline controls preload="metadata">
+<source data-workflow-video-source src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/workshop-videos/daily-work.mp4" type="video/mp4"/>
+                    Your browser does not support the video tag.
+</video>
+<div class="pointer-events-none absolute left-3 right-3 top-3 flex flex-wrap items-start justify-between gap-3">
+<div class="rounded-full border border-white/10 bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-100 backdrop-blur-md" data-workflow-title>
+                    Daily work
+</div>
+<div class="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-950/60 px-1.5 py-1.5 text-xs text-slate-100 shadow-xl backdrop-blur-md">
+<button class="inline-flex h-8 w-8 items-center justify-center rounded-full text-sky-200 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400" data-workflow-toggle type="button" title="Pause video" aria-label="Pause video">
+<i class="fa-solid fa-pause text-[11px]" data-workflow-toggle-icon></i>
+</button>
+<label class="sr-only" for="workflow-speed">Playback speed</label>
+<select class="h-8 rounded-full border border-white/10 bg-slate-900/80 px-2.5 text-[11px] font-semibold text-slate-100 outline-none transition hover:bg-slate-800 focus:border-sky-400" data-workflow-speed id="workflow-speed" title="Playback speed">
+<option value="0.5">0.5x</option>
+<option value="0.75">0.75x</option>
+<option selected value="1">1x</option>
+<option value="1.25">1.25x</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
+<button class="inline-flex h-8 w-8 items-center justify-center rounded-full text-cyan-200 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-400" data-workflow-popout type="button" title="Open large player" aria-label="Open large player">
+<i class="fa-solid fa-up-right-and-down-left-from-center text-[11px]"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="xl:col-span-5 xl:order-2 order-1 glass glass-card p-7 md:p-8 rounded-3xl reveal border-t border-l border-white/10">
+<h3 class="text-2xl font-bold text-white mb-4">Choose a workflow</h3>
+<div class="grid grid-cols-1 gap-3 text-sm text-slate-300 font-medium">
+<button class="enterprise-control is-active flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-scene-index="0" type="button">
+<i class="fa-solid fa-comments text-sky-400 w-4"></i>
+<span>Daily work</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-scene-index="1" type="button">
+<i class="fa-solid fa-book-open text-indigo-400 w-4"></i>
+<span>Knowledge-base Q&amp;A</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-scene-index="2" type="button">
+<i class="fa-solid fa-wand-magic-sparkles text-violet-400 w-4"></i>
+<span>Operations and content production</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-scene-index="3" type="button">
+<i class="fa-solid fa-layer-group text-fuchsia-400 w-4"></i>
+<span>Lightweight app building</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-scene-index="4" type="button">
+<i class="fa-solid fa-code text-cyan-400 w-4"></i>
+<span>Unified model calls</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-24 relative z-10" id="enterprise">
+<div class="max-w-7xl mx-auto px-6 lg:px-8">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+<div class="xl:col-span-7 glass glass-card p-8 md:p-10 rounded-3xl reveal border-l border-t border-white/10 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-accent-500/10 rounded-full filter blur-[60px]"></div>
+<div class="relative z-10">
+<h3 class="text-3xl font-bold text-white mb-4">Make team AI usage manageable, traceable and auditable</h3>
+<p class="text-slate-400 mb-8 max-w-xl">Ruta AI helps enterprises manage member permissions, model access, budgets, usage analytics, sharing policies and usage records in one place, turning AI from a personal tool into an organizational capability.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300 font-medium">
+<button class="enterprise-control is-active flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="0" type="button">
+<i class="fa-solid fa-shield-halved text-brand-400 w-4"></i>
+<span>Members and roles</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="1" type="button">
+<i class="fa-solid fa-dollar-sign text-brand-400 w-4"></i>
+<span>Budget limits</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="2" type="button">
+<i class="fa-solid fa-list-check text-brand-400 w-4"></i>
+<span>Audit logs</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="3" type="button">
+<i class="fa-solid fa-lock text-brand-400 w-4"></i>
+<span>Model access</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="4" type="button">
+<i class="fa-solid fa-chart-pie text-brand-400 w-4"></i>
+<span>Usage analytics</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="5" type="button">
+<i class="fa-solid fa-route text-brand-400 w-4"></i>
+<span>Sharing policies</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="6" type="button">
+<i class="fa-solid fa-eye text-brand-400 w-4"></i>
+<span>Usage records</span>
+</button>
+<button class="enterprise-control flex items-center gap-3 rounded-2xl px-4 py-3 text-left" data-enterprise-index="7" type="button">
+<i class="fa-solid fa-sliders text-brand-400 w-4"></i>
+<span>Usage alerts</span>
+</button>
+</div>
+</div>
+</div>
+<div class="xl:col-span-5 xl:sticky xl:top-32">
+<div class="glass glass-card p-4 rounded-3xl reveal border-l border-t border-white/10" id="pricing">
+<div class="enterprise-preview-viewport" data-enterprise-preview="">
+<div class="enterprise-preview-track">
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Members and roles preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/04-role-permissions.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Budget limits preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/01-budget.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Audit logs preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/05-audit-log.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Model access preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/03-model-permissions.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Usage analytics preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/08-usage-analytics.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Sharing policies preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/02-sharing-policy.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Usage records preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/06-usage-records.png" title="Click to view larger image"/>
+</div>
+</article>
+<article class="enterprise-preview-panel" data-enterprise-slide="">
+<div class="h-full rounded-[1.1rem] border border-white/10 bg-slate-950/55 overflow-hidden flex items-center justify-center">
+<img alt="Usage alerts preview" class="previewable-image w-full h-full object-cover" data-preview-image="" src="https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/ruta-single-images/07-quota-alerts.png" title="Click to view larger image"/>
+</div>
+</article>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-24 relative">
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-accent-900/5 to-transparent"></div>
+<div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10 reveal">
+<h2 class="text-3xl md:text-4xl font-bold text-center mb-16">What changes with Ruta AI</h2>
+<div class="flex flex-col lg:flex-row gap-8 items-stretch justify-center">
+<div class="flex-1 glass p-8 rounded-3xl border-red-500/20 bg-red-900/5">
+<h3 class="text-xl font-semibold text-slate-300 mb-6 flex items-center gap-3 pb-4 border-b border-white/5">
+<i class="fa-solid fa-xmark text-red-400 bg-red-400/10 p-1.5 rounded-md"></i> Without Ruta
+                    </h3>
+<ul class="space-y-5 text-sm text-slate-400">
+<li class="flex items-start gap-3"><i class="fa-solid fa-minus mt-1 opacity-50"></i> Accounts, models, content and documents are scattered across platforms</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-minus mt-1 opacity-50"></i> Team members use different tools, making knowledge and outputs hard to preserve</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-minus mt-1 opacity-50"></i> Permissions, budgets and model access are hard to manage consistently</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-minus mt-1 opacity-50"></i> API access, workflows and content tools are maintained separately</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-minus mt-1 opacity-50"></i> Usage records, sharing behavior and cost changes are hard to trace</li>
+</ul>
+</div>
+<div class="flex-1 glass p-8 md:p-10 rounded-3xl border-brand-500/40 shadow-[0_0_40px_rgba(45,212,191,0.05)] bg-brand-900/5 transform lg:-translate-y-4">
+<h3 class="text-2xl font-bold text-white mb-6 pb-4 border-b border-brand-500/20">
+                        With Ruta AI
+                    </h3>
+<ul class="space-y-5 text-base text-slate-200">
+<li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-400 mt-1"></i> One entry point for chat, knowledge bases, workflows and content generation</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-400 mt-1"></i> One API Hub for team-authorized model capabilities</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-400 mt-1"></i> One workspace for agents, standardized processes and Vibe Coding</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-400 mt-1"></i> One set of permissions, budgets, sharing policies and model access rules</li>
+<li class="flex items-start gap-3"><i class="fa-solid fa-check text-brand-400 mt-1"></i> One usage and audit layer to support long-term team AI adoption</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section class="py-32 relative overflow-hidden">
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="w-[600px] h-[600px] bg-brand-600/10 rounded-full filter blur-[120px]"></div>
+</div>
+<div class="max-w-4xl mx-auto px-6 relative z-10 text-center reveal">
+<h2 class="text-4xl md:text-5xl font-black mb-6 tracking-tight">Turn AI capability into team advantage</h2>
+<div class="flex flex-wrap justify-center gap-4 mt-10">
+<a class="px-8 py-4 rounded-full bg-white text-slate-900 font-bold hover:bg-slate-200 hover:scale-105 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)]" href="https://hz7617rhzx.feishu.cn/share/base/form/shrcnAxsJzRZM1BiOvLZanxRbjh">
+                    Request trial
+                </a>
+</div>
+</div>
+</section>
+<footer class="border-t border-white/10 bg-[#01040a] pt-20 pb-10">
+<div class="max-w-7xl mx-auto px-6 lg:px-8">
+<div class="grid grid-cols-2 md:grid-cols-6 gap-8 mb-16">
+<div class="col-span-2 md:col-span-2">
+<div class="flex items-center gap-2 mb-6">
+<span class="text-xl font-bold text-white tracking-tight">Ruta AI</span>
+</div>
+<p class="text-slate-400 text-sm max-w-xs mb-8">An all-in-one AI work platform for enterprise teams.<br/>All models, usage audits and permission management in one place.</p>
+<div class="flex flex-col items-start gap-4">
+<p class="text-xs uppercase tracking-[0.18em] text-slate-500">Contact</p>
+<a class="inline-flex items-center gap-3 text-slate-400 hover:text-white transition" href="mailto:product@climind.co" title="Email Us">
+<i class="fa-regular fa-envelope text-lg text-brand-400"></i>
+<span class="text-sm">product@climind.co</span>
+</a>
+</div>
+</div>
+<div>
+<h4 class="text-slate-200 font-semibold mb-4 text-sm">Product</h4>
+<ul class="space-y-3 text-sm text-slate-500">
+<li><a class="hover:text-white transition" href="#product">AI chat</a></li>
+<li><a class="hover:text-white transition" href="#product">Knowledge base</a></li>
+<li><a class="hover:text-white transition" href="#use-cases">Use cases</a></li>
+<li><a class="hover:text-white transition" href="#enterprise">Team management</a></li>
+<li><a class="hover:text-white transition" href="#enterprise">Usage and audit</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-slate-200 font-semibold mb-4 text-sm">Models</h4>
+<ul class="space-y-3 text-sm text-slate-500">
+<li><a class="hover:text-white transition" href="javascript:void(0)">Claude</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">Seedance 2.0</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">GPT</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">DeepSeek</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">Kling</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">Qwen</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">Gemini</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">Hunyuan</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">Kimi</a></li>
+<li><a class="hover:text-white transition" href="javascript:void(0)">GLM</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-slate-200 font-semibold mb-4 text-sm">Management</h4>
+<ul class="space-y-3 text-sm text-slate-500 mb-8">
+<li><a class="hover:text-white transition" href="#enterprise">Member permissions</a></li>
+<li><a class="hover:text-white transition" href="#enterprise">Budget limits</a></li>
+<li><a class="hover:text-white transition" href="#enterprise">Usage records</a></li>
+<li><a class="hover:text-white transition" href="#enterprise">Audit logs</a></li>
+</ul>
+<h4 class="text-slate-200 font-semibold mb-4 text-sm">Company</h4>
+<ul class="space-y-3 text-sm text-slate-500">
+<li><a class="hover:text-white transition" href="#">About Ruta AI</a></li>
+<li><a class="hover:text-white transition" href="#use-cases">Use cases</a></li>
+<li><a class="hover:text-white transition" href="mailto:product@climind.co">Contact us</a></li>
+<li><a class="hover:text-white transition" href="#enterprise">Enterprise plans</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-slate-200 font-semibold mb-4 text-sm">Legal</h4>
+<ul class="space-y-3 text-sm text-slate-500">
+<li><a class="hover:text-white transition" href="#">Privacy policy</a></li>
+<li><a class="hover:text-white transition" href="#">Terms of service</a></li>
+</ul>
+</div>
+</div>
+<div class="border-t border-white/10 pt-8 flex items-center justify-between text-xs text-slate-600">
+<div>© 2026 Ruta AI. All rights reserved.</div>
+</div>
+</div>
+</footer>
+<div aria-hidden="true" class="image-lightbox" data-image-lightbox="">
+<button aria-label="Close enlarged image" class="image-lightbox-close" data-image-lightbox-close="" type="button">
+<i class="fa-solid fa-xmark"></i>
+</button>
+<img alt="" data-image-lightbox-img="" src=""/>
+</div>
+<div aria-hidden="true" class="video-lightbox" data-workflow-lightbox>
+<div class="video-lightbox-bar">
+<div class="video-lightbox-title" data-workflow-lightbox-title>Daily work</div>
+<button aria-label="Close large video player" class="video-lightbox-close" data-workflow-lightbox-close type="button">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<div class="video-lightbox-stage">
+<video data-workflow-lightbox-video controls autoplay muted loop playsinline></video>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script>
+        // Navbar glass effect on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('-translate-y-4');
+            } else {
+                nav.classList.remove('-translate-y-4');
+            }
+        });
+
+        // Intersection Observer for scroll reveal animations
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+        
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Use-case video switcher
+        const sceneControls = document.querySelectorAll('[data-scene-index]');
+        const workflowVideo = document.querySelector('[data-workflow-video]');
+        const workflowVideoSource = document.querySelector('[data-workflow-video-source]');
+        const workflowTitle = document.querySelector('[data-workflow-title]');
+        const workflowToggle = document.querySelector('[data-workflow-toggle]');
+        const workflowToggleIcon = document.querySelector('[data-workflow-toggle-icon]');
+        const workflowSpeed = document.querySelector('[data-workflow-speed]');
+        const workflowPopout = document.querySelector('[data-workflow-popout]');
+        const workflowLightbox = document.querySelector('[data-workflow-lightbox]');
+        const workflowLightboxVideo = document.querySelector('[data-workflow-lightbox-video]');
+        const workflowLightboxTitle = document.querySelector('[data-workflow-lightbox-title]');
+        const workflowLightboxClose = document.querySelector('[data-workflow-lightbox-close]');
+        const workflowVideos = [
+            { label: 'Daily work', src: 'https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/workshop-videos/daily-work.mp4' },
+            { label: 'Knowledge-base Q&A', src: 'https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/workshop-videos/knowledge-base.mp4' },
+            { label: 'Operations and content production', src: 'https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/workshop-videos/operations-content.mp4' },
+            { label: 'Lightweight app building', src: 'https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/workshop-videos/app-building.mp4' },
+            { label: 'Unified model calls', src: 'https://raw.githubusercontent.com/komatsudanireus239-eng/ruta-wechat-entry/main/assets/ruta-ai-landing/workshop-videos/unified-model-calls.mp4' }
+        ];
+
+        if (sceneControls.length && workflowVideo && workflowVideoSource) {
+            const updateWorkflowToggle = () => {
+                if (!workflowToggle || !workflowToggleIcon) return;
+
+                const isPaused = workflowVideo.paused;
+                workflowToggle.setAttribute('aria-label', isPaused ? 'Play video' : 'Pause video');
+                workflowToggle.setAttribute('title', isPaused ? 'Play video' : 'Pause video');
+                workflowToggleIcon.classList.toggle('fa-play', isPaused);
+                workflowToggleIcon.classList.toggle('fa-pause', !isPaused);
+            };
+
+            const playWorkflowVideo = () => {
+                const playPromise = workflowVideo.play();
+                if (playPromise) {
+                    playPromise
+                        .then(updateWorkflowToggle)
+                        .catch(updateWorkflowToggle);
+                }
+            };
+
+            const setSceneVideo = (index) => {
+                const nextVideo = workflowVideos[index];
+                if (!nextVideo) return;
+
+                sceneControls.forEach(control => {
+                    control.classList.toggle('is-active', Number(control.dataset.sceneIndex) === index);
+                });
+
+                if (workflowTitle) {
+                    workflowTitle.textContent = nextVideo.label;
+                }
+
+                if (workflowVideoSource.getAttribute('src') !== nextVideo.src) {
+                    workflowVideoSource.setAttribute('src', nextVideo.src);
+                    workflowVideo.load();
+                } else if (workflowVideo.ended) {
+                    workflowVideo.currentTime = 0;
+                }
+
+                if (workflowSpeed) {
+                    workflowVideo.playbackRate = Number(workflowSpeed.value);
+                }
+
+                playWorkflowVideo();
+            };
+
+            sceneControls.forEach(control => {
+                const index = Number(control.dataset.sceneIndex);
+                control.addEventListener('mouseenter', () => setSceneVideo(index));
+                control.addEventListener('focus', () => setSceneVideo(index));
+                control.addEventListener('click', () => setSceneVideo(index));
+            });
+
+            workflowVideo.addEventListener('loadedmetadata', () => {
+                if (workflowSpeed) {
+                    workflowVideo.playbackRate = Number(workflowSpeed.value);
+                }
+                playWorkflowVideo();
+            });
+            workflowVideo.addEventListener('play', updateWorkflowToggle);
+            workflowVideo.addEventListener('pause', updateWorkflowToggle);
+
+            if (workflowToggle) {
+                workflowToggle.addEventListener('click', () => {
+                    if (workflowVideo.paused) {
+                        playWorkflowVideo();
+                    } else {
+                        workflowVideo.pause();
+                    }
+                    updateWorkflowToggle();
+                });
+            }
+
+            if (workflowSpeed) {
+                workflowSpeed.addEventListener('change', () => {
+                    workflowVideo.playbackRate = Number(workflowSpeed.value);
+                });
+            }
+
+            if (workflowPopout && workflowLightbox && workflowLightboxVideo) {
+                const closeWorkflowLightbox = () => {
+                    workflowLightbox.classList.remove('is-open');
+                    workflowLightbox.setAttribute('aria-hidden', 'true');
+                    workflowLightboxVideo.pause();
+                    workflowLightboxVideo.removeAttribute('src');
+                    workflowLightboxVideo.load();
+                    document.body.style.overflow = '';
+                };
+
+                const openWorkflowLightbox = () => {
+                    const videoSrc = workflowVideo.currentSrc || workflowVideoSource.src;
+                    const startAt = Number.isFinite(workflowVideo.currentTime) ? workflowVideo.currentTime : 0;
+                    const playbackRate = workflowSpeed ? Number(workflowSpeed.value) : workflowVideo.playbackRate;
+
+                    if (workflowLightboxTitle && workflowTitle) {
+                        workflowLightboxTitle.textContent = workflowTitle.textContent.trim();
+                    }
+
+                    workflowLightboxVideo.src = videoSrc;
+                    workflowLightboxVideo.playbackRate = playbackRate;
+                    workflowLightboxVideo.currentTime = startAt;
+                    workflowLightbox.classList.add('is-open');
+                    workflowLightbox.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                    workflowLightboxVideo.play().catch(() => {});
+                };
+
+                workflowPopout.addEventListener('click', () => {
+                    openWorkflowLightbox();
+                });
+
+                if (workflowLightboxClose) {
+                    workflowLightboxClose.addEventListener('click', closeWorkflowLightbox);
+                }
+
+                workflowLightbox.addEventListener('click', (event) => {
+                    if (event.target === workflowLightbox) {
+                        closeWorkflowLightbox();
+                    }
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && workflowLightbox.classList.contains('is-open')) {
+                        closeWorkflowLightbox();
+                    }
+                });
+            }
+
+            playWorkflowVideo();
+            updateWorkflowToggle();
+        }
+
+        // Enterprise preview switcher
+        const enterpriseControls = document.querySelectorAll('[data-enterprise-index]');
+        const enterprisePreview = document.querySelector('[data-enterprise-preview]');
+        const enterpriseSlides = document.querySelectorAll('[data-enterprise-slide]');
+
+        if (enterpriseControls.length && enterprisePreview && enterpriseSlides.length) {
+            const setEnterprisePreview = (index) => {
+                enterpriseControls.forEach(control => {
+                    control.classList.toggle('is-active', Number(control.dataset.enterpriseIndex) === index);
+                });
+
+                const target = enterpriseSlides[index];
+                if (target) {
+                    enterprisePreview.scrollTo({
+                        top: target.offsetTop - enterpriseSlides[0].offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+            enterpriseControls.forEach(control => {
+                const index = Number(control.dataset.enterpriseIndex);
+                control.addEventListener('mouseenter', () => setEnterprisePreview(index));
+                control.addEventListener('focus', () => setEnterprisePreview(index));
+                control.addEventListener('click', () => setEnterprisePreview(index));
+            });
+        }
+
+        // Image lightbox preview
+        const previewImages = document.querySelectorAll('[data-preview-image]');
+        const imageLightbox = document.querySelector('[data-image-lightbox]');
+        const imageLightboxImg = document.querySelector('[data-image-lightbox-img]');
+        const imageLightboxClose = document.querySelector('[data-image-lightbox-close]');
+
+        if (previewImages.length && imageLightbox && imageLightboxImg && imageLightboxClose) {
+            const openLightbox = (image) => {
+                imageLightboxImg.src = image.currentSrc || image.src;
+                imageLightboxImg.alt = image.alt || 'Image preview';
+                imageLightbox.classList.add('is-open');
+                imageLightbox.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeLightbox = () => {
+                imageLightbox.classList.remove('is-open');
+                imageLightbox.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                imageLightboxImg.src = '';
+            };
+
+            previewImages.forEach(image => {
+                image.addEventListener('click', () => openLightbox(image));
+            });
+
+            imageLightboxClose.addEventListener('click', closeLightbox);
+            imageLightbox.addEventListener('click', (event) => {
+                if (event.target === imageLightbox) {
+                    closeLightbox();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && imageLightbox.classList.contains('is-open')) {
+                    closeLightbox();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
